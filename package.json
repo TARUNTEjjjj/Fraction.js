@@ -71,11 +71,13 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "crude-build Fraction",
-    "test": "mocha tests/*.js"
+    "build": "node scripts/build.cjs",
+    "test": "mocha tests/*.js",
+    "test:types": "tsc --strict --noEmit --module NodeNext --target ES2020 tests/types.cts tests/types.mts"
   },
   "devDependencies": {
-    "crude-build": "^0.1.2",
-    "mocha": "*"
+    "esbuild": "0.28.2",
+    "mocha": "12.0.3",
+    "typescript": "5.9.3"
   }
 }

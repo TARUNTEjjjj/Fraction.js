@@ -365,7 +365,7 @@ Returns the rational number rounded with Math.round
 
 ### Fraction roundTo(multiple)
 
-Rounds a fraction to the closest multiple of another fraction. 
+Rounds to the nearest nonzero multiple. Exact halves go toward positive infinity, as in `round()`. For example, `Fraction("-3/4").roundTo("1/2")` returns −1/2. A zero multiple raises the library's division-by-zero error.
 
 ### Fraction inverse()
 
@@ -504,6 +504,7 @@ After cloning the Git repository run:
 ```bash
 npm install
 npm run build
+npm run test:types
 ```
 
 ## Run a test

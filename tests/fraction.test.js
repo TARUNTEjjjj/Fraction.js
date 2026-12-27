@@ -1804,3 +1804,35 @@ describe('Fraction simplify', function () {
   });
 
 });
+
+describe('Fraction roundTo boundaries', function () {
+  it('uses the same half-tie convention as round for either sign', function () {
+    for (const n of [-5, -3, -1, 1, 3, 5]) {
+      const value = new Fraction(n, 2);
+      assert.strictEqual(value.roundTo(1).toFraction(), value.round().toFraction());
+    }
+    assert.strictEqual(new Fraction('-3/4').roundTo('1/2').toFraction(), '-1/2');
+    assert.strictEqual(new Fraction('-3/4').roundTo('-1/2').toFraction(), '-1/2');
+  });
+
+  it('distinguishes adjacent values around a half beyond Number precision', function () {
+    const scale = 10n ** 40n;
+    for (const [offset, expected] of [[-1n, '-1'], [0n, '-1/2'], [1n, '-1/2']]) {
+      assert.strictEqual(new Fraction(-3n * scale + offset, 4n * scale).roundTo(1, 2).toFraction(), expected);
+    }
+  });
+
+  it('rejects a zero multiple with the library division error', function () {
+    assert.throws(() => new Fraction(1).roundTo(0), DivisionByZero());
+    assert.throws(() => new Fraction(0).roundTo('0/5'), DivisionByZero());
+  });
+});
+
+describe('Fraction nonfinite input', function () {
+  it('rejects nonfinite numbers before fraction approximation', function () {
+    for (const input of [Infinity, -Infinity, NaN]) {
+      assert.throws(() => new Fraction(input), InvalidParameter());
+      assert.throws(() => new Fraction(1).add(input), InvalidParameter());
+    }
+  });
+});

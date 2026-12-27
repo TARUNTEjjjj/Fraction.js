@@ -2,6 +2,7 @@
  * Interface representing a fraction with numerator and denominator.
  */
 export interface NumeratorDenominator {
+    s?: number | bigint;
     n: number | bigint;
     d: number | bigint;
 }
@@ -20,18 +21,15 @@ export type FractionInput =
 /**
  * Function signature for Fraction operations like add, sub, mul, etc.
  */
-export type FractionParam = {
-    (numerator: number | bigint, denominator: number | bigint): Fraction;
-    (num: FractionInput): Fraction;
+export type FractionParam<Result = Fraction> = {
+    (numerator: number | bigint, denominator: number | bigint): Result;
+    (num: FractionInput): Result;
 };
 
 /**
  * Fraction class representing a rational number with numerator and denominator.
  */
-declare class Fraction {
-    constructor();
-    constructor(num: FractionInput);
-    constructor(numerator: number | bigint, denominator: number | bigint);
+interface Fraction {
 
     s: bigint;
     n: bigint;
@@ -44,12 +42,13 @@ declare class Fraction {
     sub: FractionParam;
     mul: FractionParam;
     div: FractionParam;
-    pow: FractionParam;
-    log: FractionParam;
+    pow: FractionParam<Fraction | null>;
+    log: FractionParam<Fraction | null>;
     gcd: FractionParam;
     lcm: FractionParam;
 
     mod(): Fraction;
+    mod(numerator: number | bigint, denominator: number | bigint): Fraction;
     mod(num: FractionInput): Fraction;
 
     ceil(places?: number): Fraction;
@@ -60,13 +59,13 @@ declare class Fraction {
     inverse(): Fraction;
     simplify(eps?: number): Fraction;
 
-    equals(num: FractionInput): boolean;
-    lt(num: FractionInput): boolean;
-    lte(num: FractionInput): boolean;
-    gt(num: FractionInput): boolean;
-    gte(num: FractionInput): boolean;
-    compare(num: FractionInput): number;
-    divisible(num: FractionInput): boolean;
+    equals: FractionParam<boolean>;
+    lt: FractionParam<boolean>;
+    lte: FractionParam<boolean>;
+    gt: FractionParam<boolean>;
+    gte: FractionParam<boolean>;
+    compare: FractionParam<number>;
+    divisible: FractionParam<boolean>;
 
     valueOf(): number;
     toString(decimalPlaces?: number): string;
@@ -75,5 +74,15 @@ declare class Fraction {
     toContinued(): bigint[];
     clone(): Fraction;
 }
+
+declare const Fraction: {
+    readonly prototype: Fraction;
+    new (): Fraction;
+    new (num: FractionInput): Fraction;
+    new (numerator: number | bigint, denominator: number | bigint): Fraction;
+    (): Fraction;
+    (num: FractionInput): Fraction;
+    (numerator: number | bigint, denominator: number | bigint): Fraction;
+};
 
 export { Fraction as default, Fraction };

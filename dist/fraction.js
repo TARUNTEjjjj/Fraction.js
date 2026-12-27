@@ -1,3 +1,10 @@
+/**
+ * @license Fraction.js v5.3.4 8/22/2025
+ * https://raw.org/article/rational-numbers-in-javascript/
+ *
+ * Copyright (c) 2025, Robert Eisele (https://raw.org/)
+ * Licensed under the MIT license.
+ **/
 'use strict';
 
 /**
@@ -159,7 +166,7 @@ const parse = function (p1, p2) {
     s = n * d;
   } else if (typeof p1 === "number") {
 
-    if (isNaN(p1)) {
+    if (!Number.isFinite(p1)) {
       throw InvalidParameter();
     }
 
@@ -852,13 +859,18 @@ Fraction.prototype = {
 
     parse(a, b);
 
+    if (P['n'] === C_ZERO) {
+      throw DivisionByZero();
+    }
+
     const n = this['n'] * P['d'];
     const d = this['d'] * P['n'];
-    const r = n % d;
+    const twiceRemainder = C_TWO * (n % d);
 
-    // round(n / d) = ifloor(n / d) + 2(n % d) >= d ? 1 : 0
+    // As in round(), an exact half goes toward positive infinity.
+    // Work on the magnitude here and restore the input sign below.
     let k = ifloor(n / d);
-    if (r + r >= d) {
+    if (twiceRemainder > d || (twiceRemainder === d && this['s'] > C_ZERO)) {
       k++;
     }
     return newFraction(this['s'] * k * P['n'], P['d']);

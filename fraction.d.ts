@@ -1,7 +1,4 @@
-declare class Fraction {
-  constructor();
-  constructor(num: Fraction.FractionInput);
-  constructor(numerator: number | bigint, denominator: number | bigint);
+interface Fraction {
 
   s: bigint;
   n: bigint;
@@ -14,12 +11,13 @@ declare class Fraction {
   sub: Fraction.FractionParam;
   mul: Fraction.FractionParam;
   div: Fraction.FractionParam;
-  pow: Fraction.FractionParam;
-  log: Fraction.FractionParam;
+  pow: Fraction.FractionParam<Fraction | null>;
+  log: Fraction.FractionParam<Fraction | null>;
   gcd: Fraction.FractionParam;
   lcm: Fraction.FractionParam;
 
   mod(): Fraction;
+  mod(numerator: number | bigint, denominator: number | bigint): Fraction;
   mod(num: Fraction.FractionInput): Fraction;
 
   ceil(places?: number): Fraction;
@@ -30,13 +28,13 @@ declare class Fraction {
   inverse(): Fraction;
   simplify(eps?: number): Fraction;
 
-  equals(num: Fraction.FractionInput): boolean;
-  lt(num: Fraction.FractionInput): boolean;
-  lte(num: Fraction.FractionInput): boolean;
-  gt(num: Fraction.FractionInput): boolean;
-  gte(num: Fraction.FractionInput): boolean;
-  compare(num: Fraction.FractionInput): number;
-  divisible(num: Fraction.FractionInput): boolean;
+  equals: Fraction.FractionParam<boolean>;
+  lt: Fraction.FractionParam<boolean>;
+  lte: Fraction.FractionParam<boolean>;
+  gt: Fraction.FractionParam<boolean>;
+  gte: Fraction.FractionParam<boolean>;
+  compare: Fraction.FractionParam<number>;
+  divisible: Fraction.FractionParam<boolean>;
 
   valueOf(): number;
   toString(decimalPlaces?: number): string;
@@ -45,12 +43,10 @@ declare class Fraction {
   toContinued(): bigint[];
   clone(): Fraction;
 
-  static default: typeof Fraction;
-  static Fraction: typeof Fraction;
 }
 
 declare namespace Fraction {
-  interface NumeratorDenominator { n: number | bigint; d: number | bigint; }
+  interface NumeratorDenominator { s?: number | bigint; n: number | bigint; d: number | bigint; }
   type FractionInput =
     | Fraction
     | number
@@ -59,21 +55,22 @@ declare namespace Fraction {
     | [number | bigint | string, number | bigint | string]
     | NumeratorDenominator;
 
-  type FractionParam = {
-    (numerator: number | bigint, denominator: number | bigint): Fraction;
-    (num: FractionInput): Fraction;
+  type FractionParam<Result = Fraction> = {
+    (numerator: number | bigint, denominator: number | bigint): Result;
+    (num: FractionInput): Result;
   };
 }
 
-/**
- * Export matches CJS runtime:
- *   module.exports = Fraction;
- *   module.exports.default  = Fraction;
- *   module.exports.Fraction = Fraction;
- */
-declare const FractionExport: typeof Fraction & {
-  default: typeof Fraction;
-  Fraction: typeof Fraction;
+declare const Fraction: {
+    readonly prototype: Fraction;
+    new (): Fraction;
+    new (num: Fraction.FractionInput): Fraction;
+    new (numerator: number | bigint, denominator: number | bigint): Fraction;
+    (): Fraction;
+    (num: Fraction.FractionInput): Fraction;
+    (numerator: number | bigint, denominator: number | bigint): Fraction;
+    default: typeof Fraction;
+    Fraction: typeof Fraction;
 };
 
-export = FractionExport;
+export = Fraction;
